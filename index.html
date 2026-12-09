@@ -255,8 +255,9 @@ async function loadMonth(){
   const p = new URLSearchParams({type:S.type, location:S.loc, from, to:last});
   if(S.staff) p.set('staff', S.staff);
   if(S.type==='service'){ p.set('services',[...S.services].join(',')); if(S.transport) p.set('transport',S.transport); }
+  if(S.reschedule) p.set('ref', S.reschedule.ref);
   let failed = false;
-  try { S.days = (await api('/slots?'+p)).days; }
+  try { const res = await api('/slots?'+p); S.days = res.days; S.blockMin = res.blockMin || 0; }
   catch(e){ S.days = {}; failed = true; }
   $('calLoad').textContent = failed ? "We couldn't load open times. Please try again or call us." : Object.keys(S.days).length ? '' : 'No open times this month. Try the next month or call us.';
   drawCal();
@@ -296,7 +297,8 @@ function summary(){
   const ty = CFG.types.find(x=>x.code===S.type), lo = CFG.locations.find(x=>x.code===S.loc);
   $('sumType').textContent = ty ? ty.name : '—';
   $('sumLoc').textContent = lo ? lo.name.replace('Rocky Mountain Eurosport – ','') : '—';
-  $('sumWhen').textContent = S.slot ? fmtDay(S.date)+' at '+fmtTime(S.slot.time) : '—';
+  const allow = S.type==='service' && S.blockMin >= 90 ? ' · allow about '+(Math.round(S.blockMin/30)/2)+' hours' : '';
+  $('sumWhen').textContent = S.slot ? fmtDay(S.date)+' at '+fmtTime(S.slot.time)+allow : '—';
   $('sumSvcWrap').hidden = S.type!=='service';
   const who = (CFG.staff||[]).find(p=>p.id===S.staff);
   $('sumWhoWrap').hidden = !whoList().length; $('sumWho').textContent = who ? who.name : 'No preference';

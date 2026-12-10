@@ -319,6 +319,13 @@ $('form').onsubmit = async e => {
   if(!ph && !em) return $('err').textContent='Please enter a mobile phone or email so we can confirm.';
   if(em && !/^\S+@\S+\.\S+$/.test(em)) return $('err').textContent='Please check your email address.';
   if(S.type==='service' && [...S.services].some(c=>CFG.serviceMenu.find(m=>m.code===c)?.needs_concern) && !$('concern').value.trim()) return $('err').textContent='Please describe the warning light or concern.';
+  if(S.type==='service'){
+    const vy=$('vy').value.trim(), yr=parseInt(vy,10), maxYr=new Date().getFullYear()+2;
+    if(!/^\d{4}$/.test(vy) || yr<1950 || yr>maxYr || !$('vmk').value.trim() || !$('vmd').value.trim()){
+      $('s-veh').scrollIntoView({behavior:'smooth',block:'center'});
+      return $('err').textContent='Please enter your vehicle\'s year, make and model so service can prepare for your visit.';
+    }
+  }
   const CLICK = ['gclid','gbraid','wbraid','fbclid'];
   const body = {type:S.type, location:S.loc, starts_at:S.slot.start, first_name:fn, last_name:ln, phone:ph, email:em,
     sms_opt_in:$('sms').checked, contact_pref:$('sms').checked?'text':(em?'email':'call'), notes:$('notes').value.trim(), website:$('website').value,

@@ -181,6 +181,17 @@ const TZ = 'America/Denver';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs = new URLSearchParams(location.search);
+// A link from a vehicle page can pass ?vdp=<that page's address or its last part>, e.g. 2026-porsche-911-turbo-s-1243836
+(function(){
+  const v = qs.get('vdp'); if(!v) return;
+  const slug = v.split(/[?#]/)[0].replace(/\/+$/,'').split('/').pop() || '';
+  const m = slug.match(/^((?:19|20)\d{2})-(.+?)(?:-(\d{5,}))?$/); if(!m) return;
+  const UP = new Set(['bmw','gmc','amg','gt','gts','rs','suv','awd','rwd','fwd','ineos','srt','trd','xle','sel','slt','ltz','esv','sv','svr','hse','phev','ev','tdi','tsi','s','x']);
+  const words = m[2].split('-').map(w => UP.has(w) || /\d/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1));
+  if(!qs.get('car')) qs.set('car', m[1] + ' ' + words.join(' '));
+  if(!qs.get('vehicle_id') && m[3]) qs.set('vehicle_id', m[3]);
+  if(!qs.get('type')) qs.set('type', 'test_drive');
+})();
 const S = {type:null, loc:null, staff:null, services:new Set(), transport:null, date:null, slot:null, month:null, days:{}};
 let CFG;
 
